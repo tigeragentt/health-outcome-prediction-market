@@ -1,0 +1,13 @@
+# CRE workflow
+cre-workflow/node_modules/
+cre-workflow/dist/
+bun.lock
+bun.lockb
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Local secrets (never commit real secrets)
+.env
+*.env

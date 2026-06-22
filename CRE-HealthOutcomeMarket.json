@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "workflow": {
+    "name": "HealthOutcomeMarket",
+    "description": "Trustless health-outcome prediction market resolver. Listens for ResolutionRequested events, reads CDC (Socrata) / WHO (GHO) data via the CRE HTTP capability with cross-node identical consensus, computes the binary outcome, and settles the market on-chain through a signed report.",
+    "created": true
+  },
+  "nodes": [
+    {
+      "id": "sc_1782000000000_0",
+      "type": "appNode",
+      "position": {
+        "x": 600,
+        "y": 660
+      },
+      "data": {
+        "kind": "smartContract",
+        "name": "HealthOutcomeMarket",
+        "description": "Smart Contract reference",
+        "contractName": "HealthOutcomeMarket",
+        "events": [
+          "ResolutionRequested",
+          "MarketCreated",
+          "MarketSettled"
+        ],
+        "functions": [
+          "createMarket",
+          "requestResolution",
+          "onReport",
+          "getMarket"
+        ]
+      },
+      "width": 240,
+      "height": 145
+    },
+    {
+      "id": "trg_1782000000000_1",
+      "type": "appNode",
+      "position": {
+        "x": 40,
+        "y": 40
+      },
+      "data": {
+        "kind": "trigger.evmLog",
+        "name": "ResolutionRequested",
+        "description": "Fires when requestResolution() emits ResolutionRequested for a market past its resolution date.",
+        "smartContractName": "HealthOutcomeMarket",
+        "eventName": "ResolutionRequested",
+        "contractAddress": "0x0000000000000000000000000000000000000000",
+        "chainSelector": "ethereum-testnet-sepolia",
+        "confidenceLevel": "Finalized"
+      },
+      "width": 240,
+      "height": 170
+    },
+    {
+      "id": "web_1782000000000_2",
+      "type": "appNode",
+      "position": {
+        "x": 360,
+        "y": 250
+      },
+      "data": {
+        "kind": "website",
+        "name": "CDC",
+        "description": "Website reference",
+        "websiteName": "CDC",
+        "apiUrls": [
+          "data.cdc.gov"
+        ]
+      },
+      "width": 240,
+      "height": 125
+    },
+    {
+      "id": "cap_1782000000000_3",
+      "type": "appNode",
+      "position": {
+        "x": 360,
+        "y": 40
+      },
+      "data": {
+        "kind": "cap.http.get",
+        "name": "CDC",
+        "description": "Read CDC Socrata dataset value at resolution time (identical consensus across nodes).",
+        "websiteName": "CDC",
+        "apiUrl": "data.cdc.gov"
+      },
+      "width": 240,
+      "height": 103
+    },
+    {
+      "id": "web_1782000000000_4",
+      "type": "appNode",
+      "position": {
+        "x": 680,
+        "y": 250
+      },
+      "data": {
+        "kind": "website",
+        "name": "WHO",
+        "description": "Website reference",
+        "websiteName": "WHO",
+        "apiUrls": [
+          "ghoapi.azureedge.net"
+        ]
+      },
+      "width": 240,
+      "height": 125
+    },
+    {
+      "id": "cap_1782000000000_5",
+      "type": "appNode",
+      "position": {
+        "x": 680,
+        "y": 40
+      },
+      "data": {
+        "kind": "cap.http.get",
+        "name": "WHO",
+        "description": "Read WHO GHO (OData) indicator value at resolution time (identical consensus across nodes).",
+        "websiteName": "WHO",
+        "apiUrl": "ghoapi.azureedge.net"
+      },
+      "width": 240,
+      "height": 103
+    },
+    {
+      "id": "cap_1782000000000_6",
+      "type": "appNode",
+      "position": {
+        "x": 1000,
+        "y": 40
+      },
+      "data": {
+        "kind": "cap.evmWrite",
+        "name": "onReport",
+        "description": "Deliver the signed (marketId, outcome, observedValue) report to settle the market via the Keystone Forwarder.",
+        "smartContractName": "HealthOutcomeMarket",
+        "functionName": "onReport",
+        "contractAddress": "0x0000000000000000000000000000000000000000",
+        "chainSelector": "ethereum-testnet-sepolia"
+      },
+      "width": 240,
+      "height": 148
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_1782000000000_7",
+      "source": "trg_1782000000000_1",
+      "target": "sc_1782000000000_0",
+      "sourceHandle": "refSource",
+      "targetHandle": "refTarget",
+      "type": "straight",
+      "data": {
+        "kind": "ref"
+      },
+      "className": "edge edge--ref"
+    },
+    {
+      "id": "e_1782000000000_8",
+      "source": "trg_1782000000000_1",
+      "target": "cap_1782000000000_3",
+      "type": "smoothstep",
+      "data": {
+        "kind": "callback"
+      },
+      "className": "edge edge--callback"
+    },
+    {
+      "id": "e_1782000000000_9",
+      "source": "cap_1782000000000_3",
+      "target": "web_1782000000000_2",
+      "sourceHandle": "refSource",
+      "targetHandle": "refTarget",
+      "type": "straight",
+      "data": {
+        "kind": "ref"
+      },
+      "className": "edge edge--ref"
+    },
+    {
+      "id": "e_1782000000000_10",
+      "source": "cap_1782000000000_3",
+      "target": "cap_1782000000000_5",
+      "type": "smoothstep",
+      "data": {
+        "kind": "callback"
+      },
+      "className": "edge edge--callback"
+    },
+    {
+      "id": "e_1782000000000_11",
+      "source": "cap_1782000000000_5",
+      "target": "web_1782000000000_4",
+      "sourceHandle": "refSource",
+      "targetHandle": "refTarget",
+      "type": "straight",
+      "data": {
+        "kind": "ref"
+      },
+      "className": "edge edge--ref"
+    },
+    {
+      "id": "e_1782000000000_12",
+      "source": "cap_1782000000000_5",
+      "target": "cap_1782000000000_6",
+      "type": "smoothstep",
+      "data": {
+        "kind": "callback"
+      },
+      "className": "edge edge--callback"
+    },
+    {
+      "id": "e_1782000000000_13",
+      "source": "cap_1782000000000_6",
+      "target": "sc_1782000000000_0",
+      "sourceHandle": "refSource",
+      "targetHandle": "refTarget",
+      "type": "straight",
+      "data": {
+        "kind": "ref"
+      },
+      "className": "edge edge--ref"
+    }
+  ],
+  "selectedId": "trg_1782000000000_1",
+  "idCounter": 14
+}
